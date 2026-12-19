@@ -1,8 +1,17 @@
-/* Custom Scrollbar Hiding */
+/* 基礎防黑屏與字體設定 */
+    body {
+      background-color: #05030A;
+      color: #F1F5F9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 隱藏捲軸但保留滾動功能 */
     .scrollbar-none::-webkit-scrollbar { display: none; }
     .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Canvas Full Bleed Background */
+    /* 背景星空 Canvas：嚴格固定在底層 z-index: 1，絕對不遮擋互動內容 */
     #dream-canvas {
       position: absolute;
       top: 0;
@@ -11,4 +20,25 @@
       height: 100%;
       pointer-events: none;
       z-index: 1;
+    }
+
+    /* 4-7-8 月亮呼吸球平滑過渡動畫 */
+    .breath-orb-smooth {
+      transition: transform 1s ease-in-out, background-color 1s ease-in-out, box-shadow 1s ease-in-out;
+    }
+    .breath-inhale {
+      transform: scale(1.22);
+      transition-duration: 4s;
+    }
+    .breath-hold {
+      transform: scale(1.22);
+      transition-duration: 7s;
+    }
+    .breath-exhale {
+      transform: scale(0.92);
+      transition-duration: 8s;
+    }
+    .breath-idle {
+      transform: scale(1);
+      transition-duration: 1s;
     }

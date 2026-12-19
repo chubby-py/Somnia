@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>夢汐 · Dream Tide (A little space to breathe)</title>
+  <title>Somnia · 夢境潮汐 — 深夜心靈與睡眠陪伴</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,45 +13,41 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@300;400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Lucide Icons -->
+  <!-- Lucide Icons (Safe Fallback Handled in JS) -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Noto Serif TC', 'serif'],
-          },
-          colors: {
-            dreamBlue: '#4EE2EC',
-            dreamPurple: '#B7A6F6',
-            dreamYellow: '#FDE047',
-            nightBg: '#090514',
-            cardBg: 'rgba(255, 255, 255, 0.05)',
-          },
-          keyframes: {
-            fadeIn: {
-              '0%': { opacity: '0', transform: 'translateY(8px)' },
-              '100%': { opacity: '1', transform: 'translateY(0)' },
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              serif: ['Noto Serif TC', 'serif'],
             },
-            scaleUp: {
-              '0%': { opacity: '0', transform: 'scale(0.95)' },
-              '100%': { opacity: '1', transform: 'scale(1)' },
+            colors: {
+              dreamBlue: '#4EE2EC',
+              dreamPurple: '#B7A6F6',
+              dreamYellow: '#FDE047',
+              nightBg: '#090514',
             },
-            pulseGlow: {
-              '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
-              '50%': { opacity: '0.8', transform: 'scale(1.08)' },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0', transform: 'translateY(8px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              scaleUp: {
+                '0%': { opacity: '0', transform: 'scale(0.95)' },
+                '100%': { opacity: '1', transform: 'scale(1)' },
+              }
+            },
+            animation: {
+              fadeIn: 'fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              scaleUp: 'scaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
             }
-          },
-          animation: {
-            fadeIn: 'fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            scaleUp: 'scaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            pulseGlow: 'pulseGlow 6s ease-in-out infinite',
           }
         }
-      }
+      };
     }
   </script>
 
@@ -60,99 +56,123 @@
 
 <body class="bg-[#05030A] text-slate-100 min-h-screen flex items-center justify-center p-0 md:p-6 font-sans selection:bg-[#B7A6F6] selection:text-[#0F0C20] overflow-x-hidden">
 
-  <!-- APP CONTAINER FRAME -->
+  <!-- 主應用程式外框容器 -->
   <div 
     id="app-container" 
-    class="w-full max-w-md h-screen md:h-[844px] bg-[#0F0C20] md:rounded-[48px] shadow-[0_0_60px_rgba(78,226,236,0.15)] overflow-hidden relative flex flex-col transition-all duration-500 border border-indigo-900/40"
+    class="w-full max-w-md h-screen md:h-[850px] bg-[#0F0C20] md:rounded-[48px] shadow-[0_0_60px_rgba(78,226,236,0.15)] overflow-hidden relative flex flex-col transition-all duration-500 border border-indigo-900/40"
   >
     
-    <!-- CANVAS BACKGROUND LAYER -->
+    <!-- 背景星空粒子畫布 (z-index: 1) -->
     <canvas id="dream-canvas"></canvas>
 
-    <!-- AUDIO ERROR TOAST BANNER -->
-    <div id="audio-error-toast" class="hidden relative z-50 bg-rose-500/20 border-b border-rose-500/40 text-rose-200 px-4 py-2.5 text-xs flex items-center justify-between backdrop-blur-md animate-fadeIn">
+    <!-- 音效錯誤提示橫幅 -->
+    <div id="audio-error-toast" class="hidden relative z-50 bg-rose-500/20 border-b border-rose-500/40 text-rose-200 px-4 py-2.5 text-xs flex items-center justify-between backdrop-blur-md">
       <div class="flex items-center gap-2">
         <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
-        <span>無法啟用聲音。請點擊重試允許聲道輸出。</span>
+        <span>無法啟用夜浪聲，請點擊重試以允許音訊輸出。</span>
       </div>
       <button onclick="toggleSound()" class="px-2.5 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-white font-medium text-[11px] transition-colors">
         重試
       </button>
     </div>
 
-    <!-- TOP HEADER BAR -->
-    <header class="relative z-20 px-6 pt-5 pb-3 flex items-center justify-between backdrop-blur-md bg-[#0F0C20]/40 border-b border-white/10">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
-        <i data-lucide="moon" class="w-5 h-5 text-[#4EE2EC] animate-pulse"></i>
+    <!-- 頂部導覽列 (z-index: 20) -->
+    <header class="relative z-20 px-5 pt-5 pb-3 flex items-center justify-between backdrop-blur-md bg-[#0F0C20]/60 border-b border-white/10 shrink-0">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
+        <div class="p-1.5 rounded-xl bg-[#4EE2EC]/10 border border-[#4EE2EC]/30">
+          <i data-lucide="moon" class="w-4 h-4 text-[#4EE2EC]"></i>
+        </div>
         <div>
-          <span class="font-serif tracking-widest text-lg text-slate-100 font-medium leading-none block">夢汐 · Dream Tide</span>
-          <span class="text-[9px] text-slate-400 tracking-wider font-sans uppercase block opacity-80">A little space to breathe</span>
+          <span class="font-serif tracking-wider text-base text-slate-100 font-medium leading-none block">Somnia · 夢境潮汐</span>
+          <span class="text-[10px] text-slate-400 tracking-wide block mt-0.5">給疲憊靈魂的深夜港灣</span>
         </div>
       </div>
       
-      <div class="flex items-center gap-2">
-        <!-- Responsive Grid / Phone Toggle -->
+      <div class="flex items-center gap-1.5">
+        <!-- 心情 Check-in 重新開啟按鈕 -->
+        <button
+          onclick="openCheckInModal()"
+          title="心情 Check-in"
+          class="p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 hover:text-[#FDE047] border border-white/10 transition-all active:scale-95"
+        >
+          <i data-lucide="smile" class="w-4 h-4"></i>
+        </button>
+
+        <!-- 桌面寬版 / 手機視圖切換 -->
         <button
           onclick="toggleLayoutMode()"
-          title="切換桌面滿版 / 手機視圖"
-          class="p-2.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 border border-white/10 transition-all active:scale-95"
+          title="切換桌面寬版 / 手機視圖"
+          class="p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 border border-white/10 transition-all active:scale-95"
         >
           <i id="layout-icon" data-lucide="maximize-2" class="w-4 h-4"></i>
         </button>
 
-        <!-- Ambient Sound Toggle -->
+        <!-- 夜浪白噪音開關 -->
         <button 
           id="sound-btn"
           onclick="toggleSound()"
-          aria-label="Toggle Ambient Sound"
-          class="p-2.5 rounded-full transition-all duration-300 flex items-center gap-1.5 text-xs bg-white/5 text-slate-400 hover:text-slate-200 border border-white/10 active:scale-95"
+          aria-label="切換夜浪聲"
+          class="px-2.5 py-2 rounded-full transition-all duration-300 flex items-center gap-1.5 text-xs bg-white/5 text-slate-400 hover:text-slate-200 border border-white/10 active:scale-95"
         >
           <i id="sound-icon" data-lucide="volume-x" class="w-4 h-4"></i>
-          <span id="sound-text" class="hidden sm:inline">夜浪聲</span>
+          <span id="sound-text" class="text-[11px]">夜浪聲</span>
+        </button>
+
+        <!-- 關於 / 個人資料按鈕 (i) -->
+        <button
+          onclick="toggleAboutModal(true)"
+          title="關於 / 個人資料"
+          aria-label="關於與個人資料"
+          class="p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-[#4EE2EC] border border-white/10 transition-all active:scale-95 flex items-center justify-center"
+        >
+          <i data-lucide="info" class="w-4 h-4"></i>
         </button>
       </div>
     </header>
 
-    <!-- MAIN SCROLLABLE CONTENT VIEW CONTAINER -->
+    <!-- 主要內容滾動區 (z-index: 20) -->
     <main id="main-content" class="relative z-20 flex-1 overflow-y-auto px-5 py-4 scrollbar-none">
-      <!-- Dynamic Views Handled via JS -->
+      <!-- 預設首頁靜態骨架，確保 JS 尚未執行完畢前也絕不黑屏 -->
+      <div class="space-y-4">
+        <p class="text-xs text-[#4EE2EC]">正在喚醒深夜星空...</p>
+      </div>
     </main>
 
-    <!-- BOTTOM NAVIGATION BAR -->
-    <nav class="relative z-20 px-4 py-3 bg-[#090614]/85 backdrop-blur-xl border-t border-white/10 grid grid-cols-4 gap-1">
-      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-1 rounded-xl transition-all text-[#4EE2EC] font-medium active:scale-95">
+    <!-- 底部四分頁導覽列 (z-index: 20) -->
+    <nav class="relative z-20 px-3 py-2.5 bg-[#090614]/90 backdrop-blur-xl border-t border-white/10 grid grid-cols-4 gap-1 shrink-0">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-[#4EE2EC] font-medium active:scale-95">
         <i data-lucide="compass" class="w-5 h-5 mb-1"></i>
         <span class="text-[10px]">夢境入口</span>
       </button>
 
-      <button onclick="switchTab('breathing')" id="nav-breathing" class="flex flex-col items-center justify-center py-1 rounded-xl transition-all text-slate-400 hover:text-slate-200 active:scale-95">
+      <button onclick="switchTab('breathing')" id="nav-breathing" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400 hover:text-slate-200 active:scale-95">
         <i data-lucide="wind" class="w-5 h-5 mb-1"></i>
         <span class="text-[10px]">4-7-8呼吸</span>
       </button>
 
-      <button onclick="switchTab('stories')" id="nav-stories" class="flex flex-col items-center justify-center py-1 rounded-xl transition-all text-slate-400 hover:text-slate-200 active:scale-95">
+      <button onclick="switchTab('stories')" id="nav-stories" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400 hover:text-slate-200 active:scale-95">
         <i data-lucide="book-open" class="w-5 h-5 mb-1"></i>
-        <span class="text-[10px]">故事館</span>
+        <span class="text-[10px]">故事與樹洞</span>
       </button>
 
-      <button onclick="switchTab('journal')" id="nav-journal" class="flex flex-col items-center justify-center py-1 rounded-xl transition-all text-slate-400 hover:text-slate-200 active:scale-95">
+      <button onclick="switchTab('journal')" id="nav-journal" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400 hover:text-slate-200 active:scale-95">
         <i data-lucide="calendar" class="w-5 h-5 mb-1"></i>
-        <span class="text-[10px]">星空筆記</span>
+        <span class="text-[10px]">日誌與回饋</span>
       </button>
     </nav>
 
-    <!-- ONBOARDING CHECK-IN MODAL ("你今天累了嗎？") -->
-    <div id="checkin-modal" class="absolute inset-0 z-50 bg-[#070510]/80 backdrop-blur-lg flex items-center justify-center p-5 animate-fadeIn">
+    <!-- 心情 CHECK-IN 彈窗 ("你今天累了嗎？") -->
+    <div id="checkin-modal" class="absolute inset-0 z-50 bg-[#070510]/85 backdrop-blur-lg flex items-center justify-center p-5 animate-fadeIn">
       <div class="w-full max-w-xs bg-[#130E2A] border border-white/20 rounded-3xl p-5 shadow-2xl relative space-y-4 animate-scaleUp">
-        <button onclick="closeCheckInModal()" class="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 text-slate-400 hover:text-white transition-all active:scale-95">
+        <button onclick="closeCheckInModal()" class="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 text-slate-400 hover:text-white transition-all active:scale-95" aria-label="關閉">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
 
         <div class="space-y-2 text-center pt-1">
-          <!-- SVG Sleeping Bear -->
-          <svg class="w-full h-28 rounded-xl overflow-hidden" viewBox="0 0 300 110" fill="none">
+          <!-- 沉睡小熊插畫 SVG -->
+          <svg class="w-full h-28 rounded-2xl overflow-hidden" viewBox="0 0 300 110" fill="none">
             <rect width="300" height="110" fill="#1E1B4B" />
-            <circle cx="250" cy="25" r="14" fill="#FDE047" opacity="0.8" />
+            <circle cx="250" cy="25" r="14" fill="#FDE047" opacity="0.85" />
             <circle cx="254" cy="22" r="12" fill="#1E1B4B" />
             <rect x="70" y="60" width="60" height="30" rx="8" fill="#E2E8F0" opacity="0.9" />
             <ellipse cx="150" cy="75" rx="45" ry="22" fill="#78350F" />
@@ -163,11 +183,11 @@
           </svg>
 
           <span class="inline-block text-[10px] tracking-widest text-[#FDE047] uppercase font-semibold">
-            DREAM TIDE CHECK-IN 🌙
+            SOMNIA CHECK-IN 🌙
           </span>
           <h2 class="text-xl font-serif text-white font-medium">你今天累了嗎？</h2>
           <p class="text-xs text-slate-300 leading-relaxed">
-            歡迎來到夢汐。今天的你，還好嗎？不用勉強自己，誠實回答就好。
+            歡迎來到 Somnia · 夢境潮汐。加班或念書辛苦了，今天的你還好嗎？誠實感受就好。
           </p>
         </div>
 
@@ -179,7 +199,7 @@
 
           <button onclick="handleCheckIn('anxious', 'midnight-sea')" class="p-3 rounded-2xl bg-white/5 border border-white/10 hover:border-[#4EE2EC]/50 hover:bg-white/10 transition-all flex flex-col items-center gap-1 group text-center active:scale-95">
             <span class="text-2xl group-hover:scale-110 transition-transform">😪</span>
-            <span class="text-xs text-slate-200 font-medium">有點疲憊</span>
+            <span class="text-xs text-slate-200 font-medium">有點焦慮疲憊</span>
           </button>
 
           <button onclick="handleCheckIn('calm', 'turtle-boat')" class="p-3 rounded-2xl bg-white/5 border border-white/10 hover:border-[#4EE2EC]/50 hover:bg-white/10 transition-all flex flex-col items-center gap-1 group text-center active:scale-95">
@@ -195,52 +215,150 @@
 
         <div class="text-center pt-1 border-t border-white/10">
           <button onclick="closeCheckInModal()" class="text-xs text-slate-400 hover:text-slate-200 transition-colors py-1 inline-flex items-center gap-1">
-            今天不想回答也沒關係 <i data-lucide="chevron-right" class="w-3 h-3"></i>
+            先直接進入首頁看看 <i data-lucide="chevron-right" class="w-3 h-3"></i>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- ADD NOTE MODAL -->
-    <div id="add-note-modal" class="hidden absolute inset-0 z-50 bg-[#070510]/80 backdrop-blur-lg flex items-center justify-center p-5 animate-fadeIn">
-      <div class="w-full max-w-xs bg-[#130E2A] border border-white/20 rounded-3xl p-5 shadow-2xl relative space-y-4 animate-scaleUp">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-          <h3 class="text-sm font-serif text-white font-medium flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-4 h-4 text-[#4EE2EC]"></i>
-            撰寫夢汐隨筆
+    <!-- 完整睡眠日誌填寫彈窗 -->
+    <div id="sleep-log-modal" class="hidden absolute inset-0 z-50 bg-[#070510]/85 backdrop-blur-lg flex items-center justify-center p-4 animate-fadeIn">
+      <div class="w-full max-w-sm max-h-[90%] overflow-y-auto scrollbar-none bg-[#130E2A] border border-white/20 rounded-3xl p-5 shadow-2xl relative space-y-4 animate-scaleUp">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <h3 class="text-base font-serif text-white font-medium flex items-center gap-2">
+            <i data-lucide="moon-star" class="w-4 h-4 text-[#4EE2EC]"></i>
+            記錄今夜睡眠日誌
           </h3>
-          <button onclick="toggleAddNoteModal(false)" class="p-1 rounded-full bg-white/10 text-slate-400 hover:text-white">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <button onclick="toggleSleepLogModal(false)" class="p-1.5 rounded-full bg-white/10 text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <form onsubmit="handleSaveNote(event)" class="space-y-3">
-          <textarea
-            id="custom-note-input"
-            rows="4"
-            placeholder="寫下此刻的心情或給自己的話..."
-            class="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#4EE2EC]/50 transition-colors resize-none"
-            required
-          ></textarea>
+        <form onsubmit="handleSaveSleepLog(event)" class="space-y-3.5 text-xs">
+          <!-- 1. 睡前心情 -->
+          <div class="space-y-1.5">
+            <label class="text-slate-300 font-medium block">1. 睡前心情狀態</label>
+            <div class="grid grid-cols-4 gap-1.5" id="log-mood-selector">
+              <button type="button" onclick="selectLogFormOption('preMood', '平靜放鬆')" data-val="平靜放鬆" class="log-preMood-btn py-2 px-1 rounded-xl bg-[#4EE2EC]/20 border border-[#4EE2EC] text-[#4EE2EC] font-medium transition-all">平靜放鬆</button>
+              <button type="button" onclick="selectLogFormOption('preMood', '思緒繁雜')" data-val="思緒繁雜" class="log-preMood-btn py-2 px-1 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 transition-all">思緒繁雜</button>
+              <button type="button" onclick="selectLogFormOption('preMood', '工作課業累')" data-val="工作課業累" class="log-preMood-btn py-2 px-1 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 transition-all">工作課業累</button>
+              <button type="button" onclick="selectLogFormOption('preMood', '微焦慮緊繃')" data-val="微焦慮緊繃" class="log-preMood-btn py-2 px-1 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 transition-all">微焦慮緊繃</button>
+            </div>
+          </div>
 
-          <div class="flex items-center gap-2 pt-1">
-            <button type="button" onclick="toggleAddNoteModal(false)" class="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-xs font-medium">
+          <!-- 2. 睡眠時間 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label class="text-slate-300 font-medium block">2. 入睡 / 醒來時段</label>
+              <input type="text" id="log-sleep-window" value="00:30 - 07:30" placeholder="例：00:30 - 07:30" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#4EE2EC]/50" required />
+            </div>
+            <div class="space-y-1">
+              <label class="text-slate-300 font-medium block">睡眠總時數 (小時)</label>
+              <input type="number" step="0.5" min="1" max="16" id="log-sleep-hours" value="7" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-[#4EE2EC]/50" required />
+            </div>
+          </div>
+
+          <!-- 3. 睡醒感受 -->
+          <div class="space-y-1.5">
+            <label class="text-slate-300 font-medium block">3. 睡醒後的身體與精神感受</label>
+            <div class="grid grid-cols-3 gap-1.5" id="log-wake-selector">
+              <button type="button" onclick="selectLogFormOption('wakeFeeling', '神清氣爽')" data-val="神清氣爽" class="log-wakeFeeling-btn py-2 px-2 rounded-xl bg-[#B7A6F6]/20 border border-[#B7A6F6] text-[#B7A6F6] font-medium transition-all">✨ 神清氣爽</button>
+              <button type="button" onclick="selectLogFormOption('wakeFeeling', '還算安穩')" data-val="還算安穩" class="log-wakeFeeling-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 transition-all">☁️ 還算安穩</button>
+              <button type="button" onclick="selectLogFormOption('wakeFeeling', '仍有點想賴床')" data-val="仍有點想賴床" class="log-wakeFeeling-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 transition-all">🛌 仍想賴床</button>
+            </div>
+          </div>
+
+          <!-- 4. 夢境片段 -->
+          <div class="space-y-1">
+            <label class="text-slate-300 font-medium block">4. 夢境片段（沒有做夢或忘記了可留白）</label>
+            <input type="text" id="log-dream-note" placeholder="例：夢見在發光的海洋上划船，風很溫柔..." class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#4EE2EC]/50" />
+          </div>
+
+          <!-- 5. 自由寫 -->
+          <div class="space-y-1">
+            <label class="text-slate-300 font-medium block">5. 自由寫 · 給自己的一段話</label>
+            <textarea
+              id="log-free-write"
+              rows="3"
+              placeholder="把腦海裡剩下的煩惱或感謝留在這裡..."
+              class="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#4EE2EC]/50 transition-colors resize-none"
+              required
+            ></textarea>
+          </div>
+
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" onclick="toggleSleepLogModal(false)" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 font-medium">
               取消
             </button>
-            <button type="submit" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#4EE2EC] to-[#B7A6F6] text-[#0F0C20] font-semibold text-xs hover:opacity-90 transition-all active:scale-95">
-              儲存筆記
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#4EE2EC] to-[#B7A6F6] text-[#0F0C20] font-semibold hover:opacity-90 transition-all active:scale-95">
+              收入星空日誌
             </button>
           </div>
         </form>
       </div>
     </div>
 
+    <!-- 關於 / 個人資料彈窗 (點擊背景空白處亦可關閉) -->
+    <div id="about-modal" onclick="if (event.target === this) toggleAboutModal(false)" class="hidden absolute inset-0 z-50 bg-[#070510]/80 backdrop-blur-lg flex items-center justify-center p-5 animate-fadeIn">
+      <div class="w-full max-w-xs bg-[#130E2A]/85 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl relative space-y-4 animate-scaleUp">
+        <button onclick="toggleAboutModal(false)" class="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 text-slate-400 hover:text-white transition-all active:scale-95" aria-label="關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+
+        <div class="text-center space-y-2 pt-1">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-[#4EE2EC]/20 to-[#B7A6F6]/20 border border-[#4EE2EC]/40 flex items-center justify-center shadow-[0_0_20px_rgba(78,226,236,0.2)]">
+            <i data-lucide="moon-star" class="w-6 h-6 text-[#4EE2EC]"></i>
+          </div>
+          <span class="inline-block text-[10px] tracking-widest text-[#FDE047] uppercase font-semibold">
+            ABOUT · SOMNIA
+          </span>
+          <h3 class="text-lg font-serif text-white font-medium">關於創作者</h3>
+        </div>
+
+        <div class="space-y-2.5 text-xs bg-white/5 border border-white/10 rounded-2xl p-4">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="user" class="w-4 h-4 text-[#4EE2EC] shrink-0 mt-0.5"></i>
+            <div>
+              <span class="text-slate-400 block text-[10px]">姓名</span>
+              <span class="text-slate-100 font-medium">趙承恩</span>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5 pt-2 border-t border-white/5">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-[#B7A6F6] shrink-0 mt-0.5"></i>
+            <div>
+              <span class="text-slate-400 block text-[10px]">系級</span>
+              <span class="text-slate-100 font-medium">輔仁大學臨床心理學系</span>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5 pt-2 border-t border-white/5">
+            <i data-lucide="mail" class="w-4 h-4 text-[#FDE047] shrink-0 mt-0.5"></i>
+            <div class="min-w-0">
+              <span class="text-slate-400 block text-[10px]">聯絡方式</span>
+              <a href="mailto:charlie30407@gmail.com" class="text-[#4EE2EC] hover:underline break-all">charlie30407@gmail.com</a>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5 pt-2 border-t border-white/5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#4EE2EC] shrink-0 mt-0.5"></i>
+            <div>
+              <span class="text-slate-400 block text-[10px]">簡介</span>
+              <p class="text-slate-200 leading-relaxed mt-0.5">
+                結合臨床心理學與睡眠放鬆理念，希望能為高壓的上班族與學生打造一個沒有考核壓力、可以安心呼吸與入睡的深夜港灣。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="toggleAboutModal(false)" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-medium transition-all active:scale-95">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+
   </div>
 
-  <!-- SCRIPT IMPLEMENTATION -->
-  
-
   <script src="app.js"></script>
-
 </body>
 </html>
