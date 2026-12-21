@@ -29,9 +29,9 @@
       wakeFeeling: '神清氣爽'
     };
 
-    // 音效合成器狀態
+    // 夜浪音樂播放狀態
     let soundEnabled = false;
-    let audioCtx = null;
+    let soundAudio = null;
 
     // 4-7-8 呼吸狀態引擎
     let breathingState = 'idle'; // idle, inhale, hold, exhale, completed
@@ -42,7 +42,7 @@
     let completedBreathingSessions = 3; // 本週已完成呼吸練習次數（供每週溫和回饋參考）
 
     // 睡眠日誌資料（包含睡前心情、睡眠時間、睡醒感受、夢境、自由寫）
-    let sleepLogs = [
+    const sampleSleepLogs = [
       {
         id: 1,
         date: '昨晚 · 週二',
@@ -68,6 +68,78 @@
         durationMinutes: 4
       }
     ];
+
+    function copySampleSleepLogs() {
+      return sampleSleepLogs.map(log => ({ ...log }));
+    }
+
+    function loadSleepLogs() {
+      try {
+        const storedLogs = localStorage.getItem('somnia-logs');
+        if (storedLogs === null) return copySampleSleepLogs();
+
+        const parsedLogs = JSON.parse(storedLogs);
+        const isValid = Array.isArray(parsedLogs) && parsedLogs.every(log =>
+          log !== null &&
+          typeof log === 'object' &&
+          !Array.isArray(log) &&
+          Number.isFinite(log.id) &&
+          typeof log.date === 'string' &&
+          typeof log.storyTitle === 'string' &&
+          typeof log.preMood === 'string' &&
+          typeof log.sleepWindow === 'string' &&
+          Number.isFinite(log.sleepHours) &&
+          typeof log.wakeFeeling === 'string' &&
+          typeof log.dreamNote === 'string' &&
+          typeof log.freeWrite === 'string' &&
+          Number.isFinite(log.durationMinutes)
+        );
+
+        if (!isValid) {
+          console.warn('睡眠日誌資料格式無效，已載入範例資料。');
+          return copySampleSleepLogs();
+        }
+        return parsedLogs;
+      } catch (error) {
+        console.warn('無法讀取睡眠日誌，已載入範例資料。', error);
+        return copySampleSleepLogs();
+      }
+    }
+
+    function saveSleepLogs() {
+      try {
+        localStorage.setItem('somnia-logs', JSON.stringify(sleepLogs));
+      } catch (error) {
+        console.warn('無法保存睡眠日誌。', error);
+      }
+    }
+
+    function getTodaysCheckInMood() {
+      try {
+        const storedCheckIn = localStorage.getItem('somnia-checkin');
+        if (storedCheckIn === null) return null;
+
+        const checkIn = JSON.parse(storedCheckIn);
+        if (
+          !checkIn ||
+          checkIn.date !== new Date().toISOString().slice(0, 10) ||
+          typeof checkIn.emotion !== 'string'
+        ) return null;
+
+        const moodByEmotion = {
+          tired: '工作課業累',
+          anxious: '微焦慮緊繃',
+          calm: '平靜放鬆',
+          confused: '平靜放鬆'
+        };
+        return moodByEmotion[checkIn.emotion] || null;
+      } catch (error) {
+        console.warn('無法讀取今日心情 Check-in。', error);
+        return null;
+      }
+    }
+
+    let sleepLogs = loadSleepLogs();
 
     // 夢境故事館資料（保留完整四篇）
     const storiesData = [
@@ -223,75 +295,37 @@
       }
     }
 
-    // --- WEB AUDIO 夜浪白噪音合成器 ---
+    // --- 夜浪音樂播放控制 ---
     async function toggleSound() {
       const toast = document.getElementById('audio-error-toast');
       if (toast) toast.classList.add('hidden');
 
       if (soundEnabled) {
-        if (audioCtx) {
-          try { await audioCtx.close(); } catch (e) {}
-          audioCtx = null;
-        }
+        if (soundAudio) soundAudio.pause();
         soundEnabled = false;
         updateSoundUI();
       } else {
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) throw new Error('瀏覽器不支援 Web Audio');
-          audioCtx = new AudioCtx();
-          if (audioCtx.state === 'suspended') {
-            await audioCtx.resume();
+          if (!soundAudio) {
+            soundAudio = new Audio('assets/audio/saltwater-lullaby.mp3');
+            soundAudio.loop = true;
+            soundAudio.volume = 0.5;
+            soundAudio.addEventListener('error', () => {
+              soundEnabled = false;
+              updateSoundUI();
+              if (toast) toast.classList.remove('hidden');
+              console.error('夜浪音樂播放失敗:', soundAudio.error);
+            });
           }
 
-          const bufferSize = audioCtx.sampleRate * 3;
-          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-          const output = buffer.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < bufferSize; i++) {
-            let white = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + white * 0.0555179;
-            b1 = 0.99332 * b1 + white * 0.0750759;
-            b2 = 0.96900 * b2 + white * 0.1538520;
-            b3 = 0.86650 * b3 + white * 0.3104856;
-            b4 = 0.55000 * b4 + white * 0.5329522;
-            b5 = -0.7616 * b5 - white * 0.0168980;
-            output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
-            output[i] *= 0.11;
-            b6 = white * 0.115926;
-          }
-
-          const whiteNoiseSource = audioCtx.createBufferSource();
-          whiteNoiseSource.buffer = buffer;
-          whiteNoiseSource.loop = true;
-
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 320;
-
-          const lfo = audioCtx.createOscillator();
-          lfo.frequency.value = 0.11;
-          const lfoGain = audioCtx.createGain();
-          lfoGain.gain.value = 220;
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-
-          const mainGain = audioCtx.createGain();
-          mainGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-          mainGain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 2);
-
-          whiteNoiseSource.connect(filter);
-          filter.connect(mainGain);
-          mainGain.connect(audioCtx.destination);
-
-          whiteNoiseSource.start();
-          lfo.start();
-
+          await soundAudio.play();
           soundEnabled = true;
           updateSoundUI();
         } catch (err) {
-          console.error('夜浪聲啟動失敗:', err);
+          soundEnabled = false;
+          updateSoundUI();
           if (toast) toast.classList.remove('hidden');
+          console.error('夜浪音樂播放失敗:', err);
         }
       }
     }
@@ -497,11 +531,10 @@
                   <circle id="breath-progress-circle" cx="50" cy="50" r="45" class="text-[#4EE2EC] transition-all duration-1000 ease-linear" stroke-width="3.5" stroke-dasharray="283" stroke-dashoffset="${283 - progressStroke}" stroke-linecap="round" stroke="currentColor" fill="transparent"/>
                 </svg>
 
-                <div class="w-44 h-44 rounded-full relative overflow-hidden shadow-[inset_-12px_-12px_25px_rgba(0,0,0,0.7),0_0_30px_rgba(183,166,246,0.4)] bg-gradient-to-tr from-slate-400 via-slate-200 to-white flex items-center justify-center border border-white/30">
-                  <div class="absolute top-5 left-7 w-9 h-9 rounded-full bg-slate-300/50 blur-[1px]"></div>
-                  <div class="absolute bottom-8 right-8 w-12 h-12 rounded-full bg-slate-400/40 blur-[2px]"></div>
+                <div class="w-44 h-44 rounded-full relative overflow-hidden shadow-[inset_-12px_-12px_25px_rgba(0,0,0,0.7),0_0_30px_rgba(183,166,246,0.4)] bg-transparent flex items-center justify-center border border-white/30">
+                  <img src="assets/images/breathing-orb.png" alt="" class="absolute inset-0 w-full h-full object-cover scale-[1.5]" />
 
-                  <div class="absolute inset-0 bg-[#0F0C20]/30 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-2 select-none">
+                  <div class="absolute inset-0 bg-[#0F0C20]/10 flex flex-col items-center justify-center text-center p-2 select-none">
                     <span id="breath-phase-label" class="text-[11px] tracking-widest text-[#4EE2EC] font-semibold drop-shadow">
                       ${breathingState === 'inhale' ? '吸氣 4 秒' :
                         breathingState === 'hold' ? '憋氣 7 秒' :
@@ -931,6 +964,14 @@
 
     function handleCheckIn(emoKey, storyId) {
       selectedEmotion = emoKey;
+      try {
+        localStorage.setItem('somnia-checkin', JSON.stringify({
+          emotion: emoKey,
+          date: new Date().toISOString().slice(0, 10)
+        }));
+      } catch (error) {
+        console.error('無法保存今日心情 Check-in。', error);
+      }
       closeCheckInModal();
       startBreathingSession(storyId);
     }
@@ -1054,6 +1095,7 @@
                 freeWrite: `完成了 ${targetCycles} 輪 4-7-8 月光呼吸練習，讓身體慢慢進入適合入睡的節奏。`,
                 durationMinutes: Math.max(1, Math.round((targetCycles * 19) / 60))
               });
+              saveSleepLogs();
               renderView();
             } else {
               currentCycle++;
@@ -1126,8 +1168,13 @@
     function toggleSleepLogModal(show) {
       const modal = document.getElementById('sleep-log-modal');
       if (!modal) return;
-      if (show) modal.classList.remove('hidden');
-      else modal.classList.add('hidden');
+      if (show) {
+        modal.classList.remove('hidden');
+        const preMood = getTodaysCheckInMood();
+        if (preMood) selectLogFormOption('preMood', preMood);
+      } else {
+        modal.classList.add('hidden');
+      }
     }
 
     function selectLogFormOption(field, val) {
@@ -1170,6 +1217,7 @@
         freeWrite,
         durationMinutes: 2
       });
+      saveSleepLogs();
 
       document.getElementById('log-dream-note').value = '';
       document.getElementById('log-free-write').value = '';
@@ -1180,6 +1228,7 @@
 
     function deleteSleepLog(id) {
       sleepLogs = sleepLogs.filter(l => l.id !== id);
+      saveSleepLogs();
       renderView();
     }
 
