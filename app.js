@@ -80,20 +80,7 @@
         intro: '你站在夜光海邊，遠方的海岸燈塔默默投射著微光。海浪沒有催促你，它只是溫柔地退去…',
         fullStory: `凌晨三點，房間靜得只剩下自己的呼吸聲。\n大腦像一台不停運轉的放映機，一遍又一遍播映著那些還未發生的壞事。\n\n想像你此刻正站在夜光撫照的沙灘上。\n遠方的燈塔在黑暗中劃出一道安詳的光芒，指引著港灣。\n海水微涼，拍打著腳踝。地平線浸潤在沉靜的深夜藍中。\n\n你開始想起今天沒有完成的清單，想起明天可能遇到的困難。\n但這片海浪沒有催促你。\n它只是一次又一次地來到岸邊，再慢慢退去。\n\n你不需要現在就解決所有問題。\n這一刻，跟隨海浪與燈塔的光芒，慢慢放鬆。`,
         svgIllustration: `
-          <svg class="w-full h-44 rounded-2xl overflow-hidden drop-shadow-2xl select-none" viewBox="0 0 400 200" fill="none">
-            <rect width="400" height="200" fill="#0B132B" />
-            <circle cx="50" cy="30" r="1" fill="#FFF" opacity="0.8" />
-            <circle cx="120" cy="20" r="1.5" fill="#B7A6F6" opacity="0.9" />
-            <circle cx="290" cy="15" r="2" fill="#4EE2EC" opacity="0.8" />
-            <circle cx="330" cy="45" r="24" fill="#E2E8F0" opacity="0.9" />
-            <circle cx="338" cy="41" r="20" fill="#0B132B" />
-            <polygon points="192,140 208,140 205,50 195,50" fill="#E2E8F0" />
-            <rect x="193" y="65" width="14" height="4" fill="#1E293B" />
-            <path d="M193 50 L 207 50 L 200 40 Z" fill="#EF4444" />
-            <path d="M200 52 L30 180 L370 180 Z" fill="#FDE047" opacity="0.25" />
-            <path d="M 0 150 Q 100 140, 200 150 T 400 150 L 400 200 L 0 200 Z" fill="#0B2545" opacity="0.9" />
-            <path d="M 0 165 Q 80 158, 160 165 T 320 165 T 400 160 L 400 200 L 0 200 Z" fill="#4EE2EC" opacity="0.3" />
-          </svg>`
+          <img src="assets/images/story-midnight-sea.jpg" alt="凌晨三點的海" class="w-full h-44 rounded-2xl object-cover drop-shadow-2xl select-none" />`
       },
       {
         id: 'before-rain',
@@ -104,15 +91,7 @@
         intro: '巨型紫月掛在天際，雲端城堡籠罩在夢幻煙霧中。這裡遠離世俗的交辦事項與期限。',
         fullStory: `巨型紫藍色月亮懸掛在虛空中。\n懸浮在半空的城堡被粉紫色的魔法樹叢圍繞，瀑布無聲地傾瀉至無盡夜空。\n\n你是不是已經覺得來不及了？是不是覺得自己總是在追趕時間？\n雨滴與瀑布從雲端墜落，不需要計劃方向，只是自然地歸於大地。\n\n坐在雲端的小屋裡，抱著一杯溫熱的茶。\n夢境城堡將外界所有的喧囂與期限隔絕在外。\n在這裡，沒有指責，沒有交辦事項，也沒有需要立即回覆的訊息。\n\n放慢節奏，與天空一同呼吸。`,
         svgIllustration: `
-          <svg class="w-full h-44 rounded-2xl overflow-hidden drop-shadow-2xl select-none" viewBox="0 0 400 200" fill="none">
-            <rect width="400" height="200" fill="#0D0714" />
-            <circle cx="200" cy="90" r="75" fill="#4EE2EC" opacity="0.4" />
-            <circle cx="200" cy="90" r="65" fill="#E0F7FA" opacity="0.85" />
-            <path d="M120 135 C150 115, 250 115, 280 135 C290 165, 230 185, 200 185 Z" fill="#130924" />
-            <path d="M185 145 L187 200 L195 200 L193 145 Z" fill="#4EE2EC" opacity="0.7" />
-            <circle cx="145" cy="120" r="14" fill="#F472B6" opacity="0.9" />
-            <circle cx="255" cy="122" r="16" fill="#F472B6" opacity="0.9" />
-          </svg>`
+          <img src="assets/images/story-before-rain.jpg" alt="雨落之前" class="w-full h-44 rounded-2xl object-cover drop-shadow-2xl select-none" />`
       },
       {
         id: 'turtle-boat',
@@ -123,14 +102,7 @@
         intro: '乘著長滿發光白樹的木舟，在平靜如鏡的星夜海洋中漂流。沒有人在評判你。',
         fullStory: `你在一隻巨大的夢幻龜舟上甦醒。\n船上矗立著一棵晶瑩剔透的白色發光樹，懸掛的小燈籠散發著金黃的暖光。\n\n你總覺得別人在觀察自己，擔心自己說錯話、做錯事？\n在這片廣袤無垠的月光海洋上，只有微風與漫天星辰。牠們不在意你是否完美。\n\n船隻在水面上滑行，划出一道道藍紫色的發光漣漪。\n每一顆星星都在以自己的節奏閃爍。\n\n你不需要向任何人證明什麼。\n允許自己像這艘船一樣，隨波逐流，安然自在。`,
         svgIllustration: `
-          <svg class="w-full h-44 rounded-2xl overflow-hidden drop-shadow-2xl select-none" viewBox="0 0 400 200" fill="none">
-            <rect width="400" height="200" fill="#080E21" />
-            <path d="M0 130 Q 100 120, 200 130 T 400 130 L 400 200 L 0 200 Z" fill="#0D1B2A" />
-            <path d="M 80 145 C 100 125, 270 125, 290 145 C 270 175, 100 175, 80 145 Z" fill="#3D2314" />
-            <circle cx="230" cy="60" r="24" fill="#F8FAFC" opacity="0.9" />
-            <path d="M 110 135 L 110 70 L 160 110 Z" fill="#C6B8D9" opacity="0.7" />
-            <ellipse cx="200" cy="165" rx="120" ry="10" fill="#4EE2EC" opacity="0.25" />
-          </svg>`
+          <img src="assets/images/story-moon-boat.jpg" alt="月光舟航" class="w-full h-44 rounded-2xl object-cover drop-shadow-2xl select-none" />`
       },
       {
         id: 'jellyfish-galaxy',
@@ -141,13 +113,7 @@
         intro: '沉入幽藍的夜光深海，無數發光水母如星辰般緩緩升起。讓重擔隨水流飄走。',
         fullStory: `這是一片介於深海與星空之間的夢幻領域。\n新月倒映在水面，無數柔軟半透明的發光水母在你身旁悠揚地漂浮。\n\n明明沒發生什麼大事，心裡卻始終沉甸甸的？\n那是長期累積的疲憊，在提醒你需要一個徹底放下重擔的港灣。\n\n水母沒有骨骼，也不需要抵抗重力。\n牠們只是隨著水流收縮、舒張、輕盈地前進。\n\n將那些沉重的思緒託付給這片夜光海洋吧。\n閉上眼睛，體驗無重力般的極致放鬆。`,
         svgIllustration: `
-          <svg class="w-full h-44 rounded-2xl overflow-hidden drop-shadow-2xl select-none" viewBox="0 0 400 200" fill="none">
-            <rect width="400" height="200" fill="#040814" />
-            <path d="M 230 90 C 230 50, 290 50, 290 90 Z" fill="#4EE2EC" opacity="0.5" />
-            <path d="M 260 95 C 260 125, 265 145, 260 165" stroke="#B7A6F6" stroke-width="2" opacity="0.9" />
-            <path d="M 110 110 C 110 80, 150 80, 150 110 Z" fill="#B7A6F6" opacity="0.6" />
-            <circle cx="250" cy="80" r="3" fill="#FFF" />
-          </svg>`
+          <img src="assets/images/story-jellyfish.jpg" alt="深海水母" class="w-full h-44 rounded-2xl object-cover drop-shadow-2xl select-none" />`
       }
     ];
 
